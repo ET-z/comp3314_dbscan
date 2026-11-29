@@ -54,7 +54,9 @@ from three runs after warm-up, using one numerical thread. ARI includes
 noise as a label. These small datasets aren't a runtime scaling benchmark.
 
 Charts and `results.csv` go in `figures/synthetic/`. Each comparison shows
-the generated labels beside the three algorithms. To just save the charts:
+the generated labels beside the three algorithms. `dbscan_results.png` shows
+just DBSCAN's clusters on the three datasets, with grey crosses for noise.
+To just save the charts:
 
 ```bash
 python main.py --no-show

@@ -41,6 +41,8 @@ def main():
     (ROOT / "data").mkdir(exist_ok=True)
     datasets = make_datasets()
     results = []
+    dbscan_fig, dbscan_axes = plt.subplots(1, 3, figsize=(12, 4))
+    dbscan_fig.suptitle("DBSCAN on the three synthetic datasets (MinPts=4)")
 
     # Warm up the imports and keep numerical thread counts the same.
     with threadpool_limits(limits=1):
@@ -49,7 +51,7 @@ def main():
         kmeans(warmup, n_clusters=4)
         clarans(warmup, n_clusters=4)
 
-        for name, X, y, eps in datasets:
+        for dataset_index, (name, X, y, eps) in enumerate(datasets):
             np.savetxt(ROOT / "data" / f"{name}.csv", np.column_stack((X, y)),
                        delimiter=",", header="x,y,label", comments="", fmt=["%.8f", "%.8f", "%d"])
             print(f"\n{name}: {len(X)} points, eps={eps}, MinPts=4, baseline k=4")
@@ -75,11 +77,17 @@ def main():
                 results.append([name, algorithm, len(X), eps, 4, 4,
                                 clusters, noise, ari, elapsed])
                 plot_clusters(ax, X, labels, f"{algorithm}\nARI = {ari:.3f}, noise = {noise}")
+                if algorithm == "DBSCAN":
+                    plot_clusters(dbscan_axes[dataset_index], X, labels,
+                                  f"{name.capitalize()} (eps={eps})")
             fig.suptitle(f"{name.capitalize()} — our synthetic example (eps={eps}, MinPts=4, k=4)")
             fig.text(0.5, 0.02, "Inspired by Ester et al. (1996); not the original paper's datasets",
                      ha="center", fontsize=9)
             fig.subplots_adjust(left=0.05, right=0.99, bottom=0.16, top=0.76, wspace=0.3)
             fig.savefig(FIGURES_DIR / f"{name}_comparison.png", dpi=180)
+
+    dbscan_fig.tight_layout()
+    dbscan_fig.savefig(FIGURES_DIR / "dbscan_results.png", dpi=180)
 
     with (FIGURES_DIR / "results.csv").open("w", newline="") as f:
         writer = csv.writer(f)
